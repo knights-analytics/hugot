@@ -3,6 +3,7 @@ package backends
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/knights-analytics/hugot/util/fileutil"
 )
@@ -77,6 +78,16 @@ func patchBertSequenceTokenTypeIDs(batch *PipelineBatch, sepToken string) {
 			input.TypeIDs[iTok] = 1
 		}
 	}
+}
+
+// EncodeWord tokenizes one pre-split word without special tokens, as Hugging Face tokenizers do for pretokenized input.
+func (t *Tokenizer) EncodeWord(word string) []int {
+	return encodeWordGo(t, word)
+}
+
+// SpecialTokens returns the ids the post-processor puts before and after a single sequence.
+func (t *Tokenizer) SpecialTokens() (prefix, suffix []int) {
+	return slices.Clone(t.GoTokenizer.prefix), slices.Clone(t.GoTokenizer.suffix)
 }
 
 func AllInputTokens(pipeline *BasePipeline) error {

@@ -3,11 +3,11 @@ module github.com/knights-analytics/hugot
 go 1.27.0
 
 require (
-	github.com/gomlx/compute v0.1.36
-	github.com/gomlx/compute-onnx v0.1.37
-	github.com/gomlx/go-huggingface v0.4.43
-	github.com/gomlx/go-xla v0.4.36
-	github.com/gomlx/gomlx v0.28.42
+	github.com/gomlx/compute v0.1.37
+	github.com/gomlx/compute-onnx v0.1.38
+	github.com/gomlx/go-huggingface v0.4.44
+	github.com/gomlx/go-xla v0.4.37
+	github.com/gomlx/gomlx v0.28.43
 	github.com/gomlx/onnx-gomlx v0.5.39
 	github.com/knights-analytics/ortgenai v0.3.6
 	github.com/microsoft/onnxruntime/go v0.0.0-20261117191608-63163cb01727

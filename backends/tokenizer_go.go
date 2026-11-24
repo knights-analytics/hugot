@@ -13,6 +13,8 @@ type GoTokenizer struct {
 	Tokenizer     *hftokenizer.Tokenizer
 	TypeIDs       bool
 	AttentionMask bool
+	prefix        []int
+	suffix        []int
 }
 
 func loadGoTokenizer(tokenizerBytes []byte, model *Model) error {
@@ -31,12 +33,10 @@ func loadGoTokenizer(tokenizerBytes []byte, model *Model) error {
 		return optErr
 	}
 
+	goTK := &GoTokenizer{Tokenizer: tk, TypeIDs: typeIDs, AttentionMask: attentionMask}
+	goTK.loadWordEncoding()
 	model.Tokenizer = &Tokenizer{
-		GoTokenizer: &GoTokenizer{
-			Tokenizer:     tk,
-			TypeIDs:       typeIDs,
-			AttentionMask: attentionMask,
-		},
+		GoTokenizer:      goTK,
 		MaxAllowedTokens: model.MaxPositionEmbeddings,
 		close: func() error {
 			return nil
@@ -56,7 +56,7 @@ func getGoTokenizerOptions(model *Model) (api.EncodeOptions, bool, bool, error) 
 			typeIDs = true
 		case "attention_mask":
 			attentionMask = true
-		case "position_ids", "piece_ids", "piece_lengths", "forward_hidden", "forward_cell", "backward_hidden", "backward_cell", "inputs_embeds", "audio_codes", "image_ids", "option_index":
+		case "position_ids", "piece_ids", "piece_lengths", "words_mask", "text_lengths", "span_idx", "span_mask", "forward_hidden", "forward_cell", "backward_hidden", "backward_cell", "inputs_embeds", "audio_codes", "image_ids", "option_index":
 			continue
 		default:
 			// Skip inputs that are handled at the model level
@@ -200,4 +200,23 @@ func allInputTokensGo(pipeline *BasePipeline) error {
 		IncludeSpecialTokensMask: true,
 	})
 	return err
+}
+
+// loadWordEncoding finds the post-processor's special tokens by encoding an empty text and a one-letter text.
+func (t *GoTokenizer) loadWordEncoding() {
+	a, b := t.Tokenizer.Encode("a"), t.Tokenizer.Encode("")
+	lead, trail := 0, 0
+	for lead < len(b) && a[lead] == b[lead] {
+		lead++
+	}
+	for trail < len(b)-lead && a[len(a)-1-trail] == b[len(b)-1-trail] {
+		trail++
+	}
+	t.prefix, t.suffix = a[:lead], a[len(a)-trail:]
+}
+
+func encodeWordGo(tk *Tokenizer, word string) []int {
+	t := tk.GoTokenizer
+	ids := t.Tokenizer.Encode(word)
+	return ids[min(len(t.prefix), len(ids)):max(len(ids)-len(t.suffix), len(t.prefix))]
 }
