@@ -158,6 +158,7 @@ func init() {
 	registerPipeline(pipelines.NewKeypointMatchingPipeline)
 	registerPipeline(pipelines.NewAnyToAnyPipeline)
 	registerPipeline(pipelines.NewDecisionPipeline)
+	registerPipeline(pipelines.NewGLiNERPipeline)
 }
 
 type (
@@ -175,6 +176,8 @@ type (
 	ZeroShotClassificationOption      = backends.PipelineOption[*pipelines.ZeroShotClassificationPipeline]
 	TokenClassificationConfig         = backends.PipelineConfig[*pipelines.TokenClassificationPipeline]
 	TokenClassificationOption         = backends.PipelineOption[*pipelines.TokenClassificationPipeline]
+	GLiNERConfig                      = backends.PipelineConfig[*pipelines.GLiNERPipeline]
+	GLiNEROption                      = backends.PipelineOption[*pipelines.GLiNERPipeline]
 	CrossEncoderConfig                = backends.PipelineConfig[*pipelines.CrossEncoderPipeline]
 	CrossEncoderOption                = backends.PipelineOption[*pipelines.CrossEncoderPipeline]
 	ImageClassificationConfig         = backends.PipelineConfig[*pipelines.ImageClassificationPipeline]
