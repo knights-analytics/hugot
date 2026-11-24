@@ -52,6 +52,7 @@ Currently, we have implementations for the following transformer pipelines:
 - [addressParse](https://github.com/GRAAL-Research/deepparse)
 - [fillMask](https://huggingface.co/docs/transformers/en/main_classes/pipelines#transformers.FillMaskPipeline)
 - [featureExtraction](https://huggingface.co/docs/transformers/en/main_classes/pipelines#transformers.FeatureExtractionPipeline)
+- [gliner](https://github.com/urchade/GLiNER) - zero-shot named entity recognition with GLiNER span models (ORT only)
 - [imageClassification](https://huggingface.co/docs/transformers/en/main_classes/pipelines#transformers.ImageClassificationPipeline)
 - [imageFeatureExtraction](https://huggingface.co/docs/transformers/en/main_classes/pipelines#transformers.ImageFeatureExtractionPipeline)
 - [imageSegmentation](https://huggingface.co/docs/transformers/en/main_classes/pipelines#transformers.ImageSegmentationPipeline)
@@ -186,6 +187,31 @@ func main() {
 ```
 
 See also hugot_test.go for further examples for all pipelines.
+
+#### GLiNER
+
+The GLiNER pipeline finds entity spans for labels chosen at run time. It loads a span-mode (`markerV0`) GLiNER ONNX export
+with its `gliner_config.json`, such as [onnx-community/gliner_multi-v2.1](https://huggingface.co/onnx-community/gliner_multi-v2.1).
+Texts longer than the model window run in overlapping chunks.
+
+```go
+opts := hugot.NewDownloadOptions()
+opts.OnnxFilePath, opts.AdditionalFilePaths = "onnx/model.onnx", []string{"gliner_config.json"}
+modelPath, err := hugot.DownloadModel(ctx, "onnx-community/gliner_multi-v2.1", "./models/", opts)
+check(err)
+gliner, err := session.NewPipeline(hugot.GLiNERConfig{
+    ModelPath: modelPath,
+    Name:      "gliner",
+    Options:   []hugot.GLiNEROption{pipelines.WithGLiNERThreshold(0.3), pipelines.WithGLiNERNestedNER()},
+})
+check(err)
+result, err := gliner.RunWithLabels(ctx, []string{"Angela Merkel besuchte die Siemens AG in München."},
+    []string{"person", "organization", "location"})
+check(err)
+for _, e := range result.Entities[0] {
+    fmt.Println(e.Label, e.Text, e.Start, e.End, e.Score)
+}
+```
 
 ## Generative models
 
