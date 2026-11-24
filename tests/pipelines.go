@@ -3499,3 +3499,95 @@ func newDecisionTestPipeline(t *testing.T, session *hugot.Session, name string) 
 	CheckT(t, err)
 	return pipeline
 }
+
+// GLiNER
+
+const GLiNERModelPath = ModelsFolder + "onnx-community_gliner_multi-v2.1"
+
+type glinerParityCase struct {
+	Lang       string   `json:"lang"`
+	Text       string   `json:"text"`
+	Labels     []string `json:"labels"`
+	Threshold  float32  `json:"threshold"`
+	FlatNER    bool     `json:"flat_ner"`
+	MultiLabel bool     `json:"multi_label"`
+	Entities   []struct {
+		Start int     `json:"start"`
+		End   int     `json:"end"`
+		Text  string  `json:"text"`
+		Label string  `json:"label"`
+		Score float32 `json:"score"`
+	} `json:"entities"`
+}
+
+func GLiNERPipeline(t *testing.T, session *hugot.Session) {
+	t.Helper()
+	data, err := os.ReadFile(TestCasesFolder + "glinerParity.json")
+	require.NoError(t, err)
+	var cases []glinerParityCase
+	require.NoError(t, json.Unmarshal(data, &cases))
+	maxDiff := 0.0
+	for i, c := range cases {
+		options := []hugot.GLiNEROption{pipelines.WithGLiNERThreshold(c.Threshold)}
+		if !c.FlatNER {
+			options = append(options, pipelines.WithGLiNERNestedNER())
+		}
+		if c.MultiLabel {
+			options = append(options, pipelines.WithGLiNERMultiLabel())
+		}
+		p, err := session.NewPipeline(hugot.GLiNERConfig{ModelPath: GLiNERModelPath, Name: fmt.Sprintf("gliner-%d", i), Options: options})
+		require.NoError(t, err)
+		out, err := p.RunWithLabels(t.Context(), []string{c.Text}, c.Labels)
+		require.NoError(t, err)
+		got := out.Entities[0]
+		require.Len(t, got, len(c.Entities), "%s %q: %+v", c.Lang, c.Text, got)
+		runes := []rune(c.Text)
+		for j, want := range c.Entities {
+			start := len(string(runes[:want.Start]))
+			assert.Equal(t, [4]any{want.Label, want.Text, start, start + len(want.Text)}, [4]any{got[j].Label, got[j].Text, got[j].Start, got[j].End})
+			maxDiff = math.Max(maxDiff, math.Abs(float64(got[j].Score-want.Score)))
+		}
+	}
+	t.Logf("max score difference to the gliner Python package: %g", maxDiff)
+	assert.Less(t, maxDiff, 1e-4)
+}
+
+func GLiNERPipelineChunking(t *testing.T, session *hugot.Session) {
+	t.Helper()
+	p, err := session.NewPipeline(hugot.GLiNERConfig{
+		ModelPath: GLiNERModelPath, Name: "gliner-chunks",
+		Options: []hugot.GLiNEROption{pipelines.WithGLiNERLabels("person", "location"), pipelines.WithGLiNERBatchSize(2)},
+	})
+	require.NoError(t, err)
+	sentence := "Barack Obama was born in Honolulu. "
+	out, err := p.Run(t.Context(), []string{strings.Repeat(sentence, 120), "", "   "})
+	require.NoError(t, err)
+	entities := out.GetOutput()[0].([]pipelines.GLiNEREntity)
+	require.Len(t, entities, 240)
+	for i, e := range entities {
+		assert.Equal(t, []string{"Barack Obama", "Honolulu"}[i%2], e.Text)
+		assert.Equal(t, (i/2)*len(sentence)+[]int{0, 25}[i%2], e.Start)
+	}
+	assert.Empty(t, out.GetOutput()[1])
+	assert.Empty(t, out.GetOutput()[2])
+}
+
+func GLiNERPipelineValidation(t *testing.T, session *hugot.Session) {
+	t.Helper()
+	p, err := session.NewPipeline(hugot.GLiNERConfig{ModelPath: GLiNERModelPath, Name: "gliner-validation"})
+	require.NoError(t, err)
+	_, err = p.RunWithLabels(t.Context(), []string{"text"}, []string{"", ""})
+	assert.Error(t, err)
+	_, err = p.RunWithLabels(t.Context(), []string{"text"}, []string{strings.Repeat("label ", 600)})
+	assert.Error(t, err)
+	p.Threshold = 2
+	assert.Error(t, p.Validate())
+	p.Threshold, p.BatchSize = 0.5, 0
+	assert.Error(t, p.Validate())
+}
+
+func GLiNERPipelineGoMLXUnsupported(t *testing.T, session *hugot.Session) {
+	t.Helper()
+	_, err := hugot.NewPipeline(session, hugot.GLiNERConfig{ModelPath: GLiNERModelPath, Name: "gliner-gomlx"})
+	assert.ErrorContains(t, err, "use ORT")
+}

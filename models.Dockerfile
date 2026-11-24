@@ -29,6 +29,7 @@ COPY models/Xenova_wav2vec2-large-xlsr-53-gender-recognition-librispeech ./model
 COPY models/Xenova_larger_clap_music_and_speech ./models/Xenova_larger_clap_music_and_speech
 COPY models/Xenova_wav2vec2-base-960h ./models/Xenova_wav2vec2-base-960h
 COPY models/Xenova_mms-tts-eng ./models/Xenova_mms-tts-eng
+COPY models/onnx-community_gliner_multi-v2.1 ./models/onnx-community_gliner_multi-v2.1
 COPY models/KnightsAnalytics_videomae-base-finetuned-kinetics ./models/KnightsAnalytics_videomae-base-finetuned-kinetics
 COPY models/KnightsAnalytics_superglue_outdoor ./models/KnightsAnalytics_superglue_outdoor
 COPY models/imageData ./models/imageData

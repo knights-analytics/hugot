@@ -92,6 +92,7 @@ var models = []downloadModel{
 	{name: "Xenova/larger_clap_music_and_speech", onnxFilePath: "onnx/model_quantized.onnx"},
 	{name: "Xenova/wav2vec2-base-960h", onnxFilePath: "onnx/model_q4.onnx"},
 	{name: "Xenova/mms-tts-eng", onnxFilePath: "onnx/model.onnx"},
+	{name: "onnx-community/gliner_multi-v2.1", onnxFilePath: "onnx/model.onnx", additionalFiles: []string{"gliner_config.json"}},
 	{
 		name:         "onnx-community/Janus-Pro-1B-ONNX",
 		onnxFilePath: "onnx/embed_tokens.onnx",

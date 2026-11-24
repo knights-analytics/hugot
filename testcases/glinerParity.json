@@ -1,0 +1,345 @@
+[
+ {
+  "lang": "en",
+  "text": "Barack Obama was born in Honolulu, Hawaii on August 4, 1961.",
+  "labels": [
+   "person",
+   "organization",
+   "location",
+   "date"
+  ],
+  "threshold": 0.3,
+  "flat_ner": true,
+  "multi_label": false,
+  "entities": [
+   {
+    "start": 0,
+    "end": 12,
+    "text": "Barack Obama",
+    "label": "person",
+    "score": 0.9911154508590698
+   },
+   {
+    "start": 25,
+    "end": 33,
+    "text": "Honolulu",
+    "label": "location",
+    "score": 0.9689935445785522
+   },
+   {
+    "start": 35,
+    "end": 41,
+    "text": "Hawaii",
+    "label": "location",
+    "score": 0.9233417510986328
+   },
+   {
+    "start": 45,
+    "end": 59,
+    "text": "August 4, 1961",
+    "label": "date",
+    "score": 0.9755712151527405
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "Apple Inc. hired Sarah Chen as head of research in Cupertino last Tuesday.",
+  "labels": [
+   "person",
+   "organization",
+   "location",
+   "date"
+  ],
+  "threshold": 0.3,
+  "flat_ner": true,
+  "multi_label": false,
+  "entities": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "Apple Inc.",
+    "label": "organization",
+    "score": 0.9529399275779724
+   },
+   {
+    "start": 17,
+    "end": 27,
+    "text": "Sarah Chen",
+    "label": "person",
+    "score": 0.9894334673881531
+   },
+   {
+    "start": 51,
+    "end": 60,
+    "text": "Cupertino",
+    "label": "location",
+    "score": 0.9858402013778687
+   },
+   {
+    "start": 66,
+    "end": 73,
+    "text": "Tuesday",
+    "label": "date",
+    "score": 0.860024094581604
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "The University of California, Berkeley is located in the San Francisco Bay Area.",
+  "labels": [
+   "person",
+   "organization",
+   "location",
+   "date"
+  ],
+  "threshold": 0.3,
+  "flat_ner": false,
+  "multi_label": false,
+  "entities": [
+   {
+    "start": 0,
+    "end": 38,
+    "text": "The University of California, Berkeley",
+    "label": "organization",
+    "score": 0.7698478698730469
+   },
+   {
+    "start": 4,
+    "end": 38,
+    "text": "University of California, Berkeley",
+    "label": "organization",
+    "score": 0.9239229559898376
+   },
+   {
+    "start": 4,
+    "end": 28,
+    "text": "University of California",
+    "label": "organization",
+    "score": 0.6457082629203796
+   },
+   {
+    "start": 57,
+    "end": 79,
+    "text": "San Francisco Bay Area",
+    "label": "location",
+    "score": 0.9729042649269104
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "Contact Maria Gonzalez at Siemens AG for the Munich office.",
+  "labels": [
+   "person",
+   "company",
+   "city"
+  ],
+  "threshold": 0.3,
+  "flat_ner": true,
+  "multi_label": true,
+  "entities": [
+   {
+    "start": 8,
+    "end": 22,
+    "text": "Maria Gonzalez",
+    "label": "person",
+    "score": 0.9897281527519226
+   },
+   {
+    "start": 26,
+    "end": 36,
+    "text": "Siemens AG",
+    "label": "company",
+    "score": 0.9764299988746643
+   },
+   {
+    "start": 45,
+    "end": 51,
+    "text": "Munich",
+    "label": "city",
+    "score": 0.6327503323554993
+   }
+  ]
+ },
+ {
+  "lang": "de",
+  "text": "Angela Merkel besuchte am 3. Oktober 2019 die Siemens AG in München.",
+  "labels": [
+   "person",
+   "organization",
+   "location",
+   "date"
+  ],
+  "threshold": 0.3,
+  "flat_ner": true,
+  "multi_label": false,
+  "entities": [
+   {
+    "start": 0,
+    "end": 13,
+    "text": "Angela Merkel",
+    "label": "person",
+    "score": 0.9864099621772766
+   },
+   {
+    "start": 26,
+    "end": 41,
+    "text": "3. Oktober 2019",
+    "label": "date",
+    "score": 0.9261099100112915
+   },
+   {
+    "start": 46,
+    "end": 56,
+    "text": "Siemens AG",
+    "label": "organization",
+    "score": 0.9718108177185059
+   },
+   {
+    "start": 60,
+    "end": 67,
+    "text": "München",
+    "label": "location",
+    "score": 0.9756599068641663
+   }
+  ]
+ },
+ {
+  "lang": "de",
+  "text": "Herr Müller arbeitet seit Januar bei der Deutschen Bahn in Frankfurt am Main.",
+  "labels": [
+   "person",
+   "organization",
+   "location",
+   "date"
+  ],
+  "threshold": 0.3,
+  "flat_ner": true,
+  "multi_label": false,
+  "entities": [
+   {
+    "start": 0,
+    "end": 11,
+    "text": "Herr Müller",
+    "label": "person",
+    "score": 0.9792953729629517
+   },
+   {
+    "start": 26,
+    "end": 32,
+    "text": "Januar",
+    "label": "date",
+    "score": 0.9230973124504089
+   },
+   {
+    "start": 41,
+    "end": 55,
+    "text": "Deutschen Bahn",
+    "label": "organization",
+    "score": 0.9617719650268555
+   },
+   {
+    "start": 59,
+    "end": 76,
+    "text": "Frankfurt am Main",
+    "label": "location",
+    "score": 0.9703500270843506
+   }
+  ]
+ },
+ {
+  "lang": "es",
+  "text": "Pedro Sánchez se reunió con representantes de Telefónica en Madrid el lunes.",
+  "labels": [
+   "person",
+   "organization",
+   "location",
+   "date"
+  ],
+  "threshold": 0.3,
+  "flat_ner": true,
+  "multi_label": false,
+  "entities": [
+   {
+    "start": 0,
+    "end": 13,
+    "text": "Pedro Sánchez",
+    "label": "person",
+    "score": 0.9916276931762695
+   },
+   {
+    "start": 46,
+    "end": 56,
+    "text": "Telefónica",
+    "label": "organization",
+    "score": 0.9795252084732056
+   },
+   {
+    "start": 60,
+    "end": 66,
+    "text": "Madrid",
+    "label": "location",
+    "score": 0.9747011065483093
+   },
+   {
+    "start": 70,
+    "end": 75,
+    "text": "lunes",
+    "label": "date",
+    "score": 0.9290165901184082
+   }
+  ]
+ },
+ {
+  "lang": "es",
+  "text": "La señora Isabel García vive en Barcelona desde 2015.",
+  "labels": [
+   "person",
+   "organization",
+   "location",
+   "date"
+  ],
+  "threshold": 0.3,
+  "flat_ner": false,
+  "multi_label": false,
+  "entities": [
+   {
+    "start": 0,
+    "end": 23,
+    "text": "La señora Isabel García",
+    "label": "person",
+    "score": 0.9264256358146667
+   },
+   {
+    "start": 3,
+    "end": 23,
+    "text": "señora Isabel García",
+    "label": "person",
+    "score": 0.3437529504299164
+   },
+   {
+    "start": 10,
+    "end": 23,
+    "text": "Isabel García",
+    "label": "person",
+    "score": 0.36174848675727844
+   },
+   {
+    "start": 32,
+    "end": 41,
+    "text": "Barcelona",
+    "label": "location",
+    "score": 0.9881303310394287
+   },
+   {
+    "start": 48,
+    "end": 52,
+    "text": "2015",
+    "label": "date",
+    "score": 0.9569860100746155
+   }
+  ]
+ }
+]
