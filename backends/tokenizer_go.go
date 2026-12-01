@@ -86,6 +86,15 @@ func tokenizeInputsGo(batch *PipelineBatch, tk *Tokenizer, inputs []string) {
 	goTK := tk.GoTokenizer.Tokenizer
 	for i, input := range inputs {
 		output := goTK.EncodeWithAnnotations(input)
+		if maxLen := tk.MaxAllowedTokens; maxLen > 0 && len(output.IDs) > maxLen {
+			output.IDs = output.IDs[:maxLen]
+			if len(output.Spans) > maxLen {
+				output.Spans = output.Spans[:maxLen]
+			}
+			if len(output.SpecialTokensMask) > maxLen {
+				output.SpecialTokensMask = output.SpecialTokensMask[:maxLen]
+			}
+		}
 
 		numTokens := len(output.IDs)
 		var typeIDs []int
