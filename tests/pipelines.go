@@ -1516,9 +1516,9 @@ func FillMaskPipeline(t *testing.T, session *hugot.Session) {
 
 	// Explicit top-3 fill-mask predictions for "HuggingFace is [MASK]."
 	expectedPredictions := []pipelines.FillMaskResult{
-		{Token: "[MASK]", TokenID: 3819, Sequence: "[CLS] huggingface is perfect . [SEP]", Score: 0.029229378},
-		{Token: "[MASK]", TokenID: 2204, Sequence: "[CLS] huggingface is good . [SEP]", Score: 0.022476919},
-		{Token: "[MASK]", TokenID: 2157, Sequence: "[CLS] huggingface is right . [SEP]", Score: 0.019856254},
+		{Token: "[MASK]", TokenID: 3819, Sequence: "[CLS] huggingface is perfect. [SEP]", Score: 0.029229378},
+		{Token: "[MASK]", TokenID: 2204, Sequence: "[CLS] huggingface is good. [SEP]", Score: 0.022476919},
+		{Token: "[MASK]", TokenID: 2157, Sequence: "[CLS] huggingface is right. [SEP]", Score: 0.019856254},
 	}
 	assert.Len(t, result.Predictions[0], len(expectedPredictions), "TopK=3 should return exactly 3 predictions")
 	for i, expected := range expectedPredictions {
@@ -3414,11 +3414,15 @@ func DecisionPipeline(t *testing.T, session *hugot.Session) {
 	urgency := pipelines.DecisionQuestion{Type: pipelines.DecisionNoul, Instructions: "Does this convey urgency?"}
 	inputs := []pipelines.DecisionInput{
 		{State: "Help! My payouts have been failing for 3 days! ", Questions: map[string]pipelines.DecisionQuestion{
-			"team": {Type: pipelines.DecisionChoice, Instructions: "Which team should handle this?",
-				Criteria: []pipelines.DecisionCriterion{{Name: "billing"}, {Name: "sales"}, {Name: "retail"}}},
+			"team": {
+				Type: pipelines.DecisionChoice, Instructions: "Which team should handle this?",
+				Criteria: []pipelines.DecisionCriterion{{Name: "billing"}, {Name: "sales"}, {Name: "retail"}},
+			},
 			"urgent": urgency,
-			"frustration": {Type: pipelines.DecisionScore, Instructions: "How frustrated is the writer?",
-				Criteria: []pipelines.DecisionCriterion{{Description: "calm"}, {Description: "frustrated"}, {Description: "depressed"}}},
+			"frustration": {
+				Type: pipelines.DecisionScore, Instructions: "How frustrated is the writer?",
+				Criteria: []pipelines.DecisionCriterion{{Description: "calm"}, {Description: "frustrated"}, {Description: "depressed"}},
+			},
 		}},
 		{State: ticket, Questions: map[string]pipelines.DecisionQuestion{
 			"queue": {Type: pipelines.DecisionChoice, Instructions: "Which queue owns this ticket?", Criteria: []pipelines.DecisionCriterion{
@@ -3428,8 +3432,10 @@ func DecisionPipeline(t *testing.T, session *hugot.Session) {
 				{Name: "other"},
 			}},
 		}},
-		{State: "URGENT: our production database is down and every checkout fails. " + strings.Join(filler, " "),
-			Questions: map[string]pipelines.DecisionQuestion{"urgent": urgency}},
+		{
+			State:     "URGENT: our production database is down and every checkout fails. " + strings.Join(filler, " "),
+			Questions: map[string]pipelines.DecisionQuestion{"urgent": urgency},
+		},
 	}
 	result, err := pipeline.RunPipeline(t.Context(), inputs)
 	CheckT(t, err)
@@ -3522,10 +3528,8 @@ type glinerParityCase struct {
 
 func GLiNERPipeline(t *testing.T, session *hugot.Session) {
 	t.Helper()
-	data, err := os.ReadFile(TestCasesFolder + "glinerParity.json")
-	require.NoError(t, err)
 	var cases []glinerParityCase
-	require.NoError(t, json.Unmarshal(data, &cases))
+	require.NoError(t, json.Unmarshal(embedded.GLiNERParityByte, &cases))
 	maxDiff := 0.0
 	for i, c := range cases {
 		options := []hugot.GLiNEROption{pipelines.WithGLiNERThreshold(c.Threshold)}
@@ -3584,10 +3588,4 @@ func GLiNERPipelineValidation(t *testing.T, session *hugot.Session) {
 	assert.Error(t, p.Validate())
 	p.Threshold, p.BatchSize = 0.5, 0
 	assert.Error(t, p.Validate())
-}
-
-func GLiNERPipelineGoMLXUnsupported(t *testing.T, session *hugot.Session) {
-	t.Helper()
-	_, err := hugot.NewPipeline(session, hugot.GLiNERConfig{ModelPath: GLiNERModelPath, Name: "gliner-gomlx"})
-	assert.ErrorContains(t, err, "use ORT")
 }

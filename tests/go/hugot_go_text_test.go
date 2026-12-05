@@ -118,5 +118,13 @@ func TestDecisionPipelineValidationGo(t *testing.T) {
 // GLiNER
 
 func TestGLiNERPipelineGo(t *testing.T) {
-	runGoPipeline(t, testutil.GLiNERPipelineGoMLXUnsupported)
+	runGoPipeline(t, testutil.GLiNERPipeline)
+}
+
+func TestGLiNERPipelineChunkingGo(t *testing.T) {
+	runGoPipeline(t, testutil.GLiNERPipelineChunking)
+}
+
+func TestGLiNERPipelineValidationGo(t *testing.T) {
+	runGoPipelineValidation(t, testutil.GLiNERPipelineValidation)
 }

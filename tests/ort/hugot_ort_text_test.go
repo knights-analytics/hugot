@@ -3,15 +3,9 @@
 package ort_test
 
 import (
-	"encoding/json"
-	"os"
 	"testing"
 
-	"github.com/stretchr/testify/require"
-
-	"github.com/knights-analytics/hugot"
 	"github.com/knights-analytics/hugot/options"
-	"github.com/knights-analytics/hugot/pipelines"
 	testutil "github.com/knights-analytics/hugot/tests"
 )
 
@@ -214,28 +208,4 @@ func TestGLiNERPipelineChunkingORT(t *testing.T) {
 
 func TestGLiNERPipelineValidationORT(t *testing.T) {
 	runORTPipelineValidation(t, testutil.GLiNERPipelineValidation)
-}
-
-func BenchmarkGLiNERPipelineORT(b *testing.B) {
-	data, err := os.ReadFile(testutil.TestCasesFolder + "glinerParity.json")
-	require.NoError(b, err)
-	var cases []struct{ Text string }
-	require.NoError(b, json.Unmarshal(data, &cases))
-	texts := make([]string, len(cases))
-	for i, c := range cases {
-		texts[i] = c.Text
-	}
-	session, err := hugot.NewORTSession(b.Context())
-	require.NoError(b, err)
-	defer func() { require.NoError(b, session.Destroy()) }()
-	p, err := hugot.NewPipeline(session, hugot.GLiNERConfig{
-		ModelPath: testutil.GLiNERModelPath, Name: "gliner",
-		Options: []hugot.GLiNEROption{pipelines.WithGLiNERLabels("person", "organization", "location", "date")},
-	})
-	require.NoError(b, err)
-	for b.Loop() {
-		_, err = p.Run(b.Context(), texts)
-		require.NoError(b, err)
-	}
-	b.ReportMetric(float64(b.Elapsed().Milliseconds())/float64(b.N*len(texts)), "ms/text")
 }

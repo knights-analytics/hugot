@@ -56,6 +56,8 @@
 !models/Xenova_wav2vec2-base-960h/**
 !models/Xenova_mms-tts-eng/
 !models/Xenova_mms-tts-eng/**
+!models/onnx-community_gliner_multi-v2.1/
+!models/onnx-community_gliner_multi-v2.1/**
 !models/KnightsAnalytics_videomae-base-finetuned-kinetics/
 !models/KnightsAnalytics_videomae-base-finetuned-kinetics/**
 !models/KnightsAnalytics_superglue_outdoor/

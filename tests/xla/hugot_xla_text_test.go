@@ -147,3 +147,19 @@ func TestDecisionPipelineXLACuda(t *testing.T) {
 func TestDecisionPipelineValidationXLA(t *testing.T) {
 	runXLAPipelineValidation(t, testutil.DecisionPipelineValidation)
 }
+
+// GLiNER
+
+const glinerXLASkipReason = "GLiNER's ONNX graph uses data-dependent NonZero outputs; XLA/PJRT supports only static shapes. A fixed-shape GLiNER graph/input path is needed before these tests can run."
+
+func TestGLiNERPipelineXLA(t *testing.T) {
+	t.Skip(glinerXLASkipReason)
+}
+
+func TestGLiNERPipelineChunkingXLA(t *testing.T) {
+	t.Skip(glinerXLASkipReason)
+}
+
+func TestGLiNERPipelineValidationXLA(t *testing.T) {
+	t.Skip(glinerXLASkipReason)
+}

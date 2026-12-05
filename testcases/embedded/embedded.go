@@ -19,3 +19,9 @@ var TapasAggregationReferenceByte []byte
 
 //go:embed featureReference.json
 var FeatureReferenceByte []byte
+
+//go:embed decisionStrandsDecider.json
+var DecisionStrandsDeciderByte []byte
+
+//go:embed glinerParity.json
+var GLiNERParityByte []byte

@@ -135,9 +135,6 @@ func NewGLiNERPipeline(ctx context.Context, config backends.PipelineConfig[*GLiN
 	if p.config.EncoderConfig != nil {
 		p.maxTokens = cmp.Or(p.config.EncoderConfig.MaxPositionEmbeddings, p.maxTokens)
 	}
-	if model.GoMLXModel != nil {
-		return nil, errors.New("GLiNER graphs size tensors with NonZero at run time, which GoMLX cannot compile; use ORT")
-	}
 	if err := requireTensorNames(model, []string{"input_ids", "attention_mask", "words_mask", "text_lengths", "span_idx", "span_mask"}, []string{"logits"}); err != nil {
 		return nil, err
 	}
@@ -185,6 +182,9 @@ func (p *GLiNERPipeline) Run(ctx context.Context, inputs []string) (backends.Pip
 
 // RunWithLabels detects the given labels in each input; texts longer than the model window run in overlapping chunks.
 func (p *GLiNERPipeline) RunWithLabels(ctx context.Context, inputs []string, labels []string) (*GLiNEROutput, error) {
+	if err := p.Validate(); err != nil {
+		return nil, err
+	}
 	if err := validatePipelineContext(ctx, p.BasePipeline); err != nil {
 		return nil, err
 	}
