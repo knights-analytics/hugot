@@ -19,9 +19,7 @@ The goal of this library is to provide an easy, scalable, and hassle-free way to
 3. Run on your hardware: this library is for those who want to run transformer models tightly coupled with their go applications, without the performance drawbacks of having to hit a rest API or the hassle of setting up and maintaining e.g. a python RPC service that talks to go.
 4. Simplicity: the Hugot API allows you to easily deploy pipelines without having to write your own inference or training code. It also now includes a pure Go backend for minimal dependencies!
 
-We support inference on CPU and on all accelerators supported by ONNX Runtime/OpenXLA. Note, however, that currently only CPU, TPU, and GPU inference on Nvidia GPUs via CUDA, are tested (see below).
-
-IMPORTANT: The Go backend is designed for simpler workloads, environments that disallow cgo, and for smaller models such as [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). It works best with small batches of roughly 32 inputs per call. If you have performance requirements, please move to a C backend such as XLA or ORT (detailed below).
+We support inference on CPU and on all accelerators supported by ONNX Runtime/OpenXLA.
 
 Hugot loads and saves models in the ONNX format.
 
@@ -85,13 +83,11 @@ Hugot supports pluggable backends to perform the tokenization and run the ONNX m
 - [Onnx Runtime](https://onnxruntime.ai/)
 - [OpenXLA](https://openxla.org/)
 
-The native Go backend is always available, as it does not require any cgo dependencies. It is provided by the [GoMLX](https://github.com/gomlx/gomlx) project. Note: currently, enabling GOEXPERIMENT=simd gives this backend a significant performance boost.
+The native Go backend is always available, as it does not require any cgo dependencies. It is provided by the [GoMLX](https://github.com/gomlx/gomlx) project, and even supports CUDA without CGO. Note: currently, enabling GOEXPERIMENT=simd gives this backend a significant performance boost.
 
-Onnx Runtime can be included at compile time via the build tag "-tags ORT".  ORT is needed for generative pipelines such as text generation, or for accelerators such as CUDA.
+Onnx Runtime can be included at compile time via the build tag "-tags ORT". ORT is needed for generative pipelines such as text generation.
 
 OpenXLA can be included at compile time via the build tag "-tags XLA". This is the only backend that supports TPUs. Note that it does not support generative pipelines or dynamic shapes.
-
-CUDA requires a C backend, either OpenXLA or Onnx Runtime.
 
 Once compiled, Hugot can be instantiated with your backend of choice via calling `NewGoSession()`, `NewXLASession()` or `NewORTSession()` respectively.
 
@@ -201,7 +197,7 @@ To use the ORT Engine support for concurrent requests and inference batching (te
 ## Hardware acceleration 🚀
 
 Hugot now also supports the following accelerator backends for your inference:
- - CUDA (tested on Onnx Runtime and XLA). See below for setup instructions.
+ - CUDA (tested on all backends). See below for setup instructions.
  - TPU (XLA only)
  - TensorRT (available in Onnx Runtime only)
  - DirectML (available in Onnx Runtime only)

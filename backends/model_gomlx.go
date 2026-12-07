@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sort"
 	"strings"
 	"sync"
 
@@ -205,8 +206,12 @@ func createGoMLXModelBackend(model *Model, options *options.Options) error {
 		config = "onnx:" + *options.ORTOptions.LibraryPath
 	} else if options.GoMLXOptions.TPU {
 		config = "xla:tpu"
-	} else if options.GoMLXOptions.Cuda {
-		config = "xla:cuda"
+	} else if options.GoMLXOptions.CudaOptions != nil {
+		if options.Backend == "GO" {
+			config = cudaConfig("cuda", ":", options.GoMLXOptions.CudaOptions)
+		} else {
+			config = cudaConfig("xla:cuda", ",", options.GoMLXOptions.CudaOptions)
+		}
 	} else if options.GoMLXOptions.XLA {
 		config = "xla:cpu"
 	}
@@ -253,6 +258,21 @@ func createGoMLXModelBackend(model *Model, options *options.Options) error {
 	model.OutputsMeta = outputs
 
 	return err
+}
+
+func cudaConfig(backend, separator string, opts map[string]string) string {
+	keys := make([]string, 0, len(opts))
+	for key := range opts {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for i, key := range keys {
+		if i > 0 {
+			separator = ","
+		}
+		backend += separator + key + "=" + opts[key]
+	}
+	return backend
 }
 
 func getCacheAndBucketSizes(options *options.Options, backend string) (int, []int, []int) {

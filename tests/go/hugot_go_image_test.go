@@ -14,6 +14,10 @@ func TestImageClassificationPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.ImageClassificationPipeline)
 }
 
+func TestImageClassificationPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.ImageClassificationPipeline)
+}
+
 func TestImageClassificationPipelineValidationGo(t *testing.T) {
 	runGoPipelineValidation(t, testutil.ImageClassificationPipelineValidation)
 }
@@ -22,6 +26,10 @@ func TestImageClassificationPipelineValidationGo(t *testing.T) {
 
 func TestObjectDetectionPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.ObjectDetectionPipeline)
+}
+
+func TestObjectDetectionPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.ObjectDetectionPipeline)
 }
 
 func TestObjectDetectionPipelineValidationGo(t *testing.T) {
@@ -34,6 +42,10 @@ func TestZeroShotObjectDetectionPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.ZeroShotObjectDetectionPipeline)
 }
 
+func TestZeroShotObjectDetectionPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.ZeroShotObjectDetectionPipeline)
+}
+
 func TestZeroShotObjectDetectionPipelineValidationGo(t *testing.T) {
 	runGoPipelineValidation(t, testutil.ZeroShotObjectDetectionPipelineValidation)
 }
@@ -42,6 +54,10 @@ func TestZeroShotObjectDetectionPipelineValidationGo(t *testing.T) {
 
 func TestGroundedObjectDetectionPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.GroundedObjectDetectionPipeline)
+}
+
+func TestGroundedObjectDetectionPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.GroundedObjectDetectionPipeline)
 }
 
 func TestGroundedObjectDetectionPipelineValidationGo(t *testing.T) {
@@ -54,6 +70,10 @@ func TestZeroShotImageClassificationPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.ZeroShotImageClassificationPipeline)
 }
 
+func TestZeroShotImageClassificationPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.ZeroShotImageClassificationPipeline)
+}
+
 func TestZeroShotImageClassificationPipelineValidationGo(t *testing.T) {
 	runGoPipelineValidation(t, testutil.ZeroShotImageClassificationPipelineValidation)
 }
@@ -62,6 +82,10 @@ func TestZeroShotImageClassificationPipelineValidationGo(t *testing.T) {
 
 func TestImageFeatureExtractionPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.ImageFeatureExtractionPipeline)
+}
+
+func TestImageFeatureExtractionPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.ImageFeatureExtractionPipeline)
 }
 
 func TestImageFeatureExtractionPipelineValidationGo(t *testing.T) {
@@ -74,6 +98,10 @@ func TestImageSegmentationPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.ImageSegmentationPipeline)
 }
 
+func TestImageSegmentationPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.ImageSegmentationPipeline)
+}
+
 func TestImageSegmentationPipelineValidationGo(t *testing.T) {
 	runGoPipelineValidation(t, testutil.ImageSegmentationPipelineValidation)
 }
@@ -82,6 +110,10 @@ func TestImageSegmentationPipelineValidationGo(t *testing.T) {
 
 func TestDepthEstimationPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.DepthEstimationPipeline)
+}
+
+func TestDepthEstimationPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.DepthEstimationPipeline)
 }
 
 func TestDepthEstimationPipelineValidationGo(t *testing.T) {
@@ -94,6 +126,10 @@ func TestMaskGenerationPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.MaskGenerationPipeline)
 }
 
+func TestMaskGenerationPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.MaskGenerationPipeline)
+}
+
 func TestMaskGenerationPipelineValidationGo(t *testing.T) {
 	runGoPipelineValidation(t, testutil.MaskGenerationPipelineValidation)
 }
@@ -102,6 +138,10 @@ func TestMaskGenerationPipelineValidationGo(t *testing.T) {
 
 func TestBackgroundRemovalPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.BackgroundRemovalPipeline)
+}
+
+func TestBackgroundRemovalPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.BackgroundRemovalPipeline)
 }
 
 func TestBackgroundRemovalPipelineValidationGo(t *testing.T) {

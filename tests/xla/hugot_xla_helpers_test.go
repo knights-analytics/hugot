@@ -29,6 +29,6 @@ func runXLAPipelineCuda(t *testing.T, run func(*testing.T, *hugot.Session), opts
 	if os.Getenv("CI") != "" {
 		t.SkipNow()
 	}
-	opts = append([]options.WithOption{options.WithCuda(map[string]string{"device_id": "0"})}, opts...)
+	opts = append([]options.WithOption{options.WithCuda(map[string]string{"visible_devices": "0"})}, opts...)
 	runXLAPipeline(t, run, opts...)
 }

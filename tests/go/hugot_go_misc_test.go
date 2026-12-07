@@ -17,6 +17,10 @@ func TestTabularPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.TabularPipeline)
 }
 
+func TestTabularPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.TabularPipeline)
+}
+
 func TestTabularPipelineValidationGo(t *testing.T) {
 	runGoPipelineValidation(t, testutil.TabularPipelineValidation)
 }
@@ -29,18 +33,36 @@ func TestThreadSafetyGo(t *testing.T) {
 	})
 }
 
+func TestThreadSafetyGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, func(t *testing.T, session *hugot.Session) {
+		testutil.ThreadSafety(t, session, 20)
+	})
+}
+
 // No same name
 
 func TestNoSameNamePipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.NoSameNamePipeline)
 }
 
+func TestNoSameNamePipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.NoSameNamePipeline)
+}
+
 func TestNoSameNameAcrossTypesPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.NoSameNameAcrossTypesPipeline)
 }
 
+func TestNoSameNameAcrossTypesPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.NoSameNameAcrossTypesPipeline)
+}
+
 func TestDestroyPipelineGo(t *testing.T) {
 	runGoPipeline(t, testutil.DestroyPipelines)
+}
+
+func TestDestroyPipelineGoCuda(t *testing.T) {
+	runGoPipelineCuda(t, testutil.DestroyPipelines)
 }
 
 // README: test the readme examples

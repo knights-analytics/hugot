@@ -168,7 +168,7 @@ type GoMLXOptions struct {
 	// Coarse bucketing reduces JIT cache pressure by limiting unique shapes.
 	// Default: []int{32, 128, 512}
 	SequenceBuckets []int
-	Cuda            bool
+	CudaOptions     map[string]string
 	XLA             bool
 	TPU             bool
 }
@@ -336,20 +336,19 @@ func WithLogSeverityLevel(level LoggingLevel) WithOption {
 	}
 }
 
-// WithCuda Use this function to set the options for CUDA provider.
-// It takes a map of CUDA parameters as input.
-// The options will be applied to the OrtOptions or GoMLXOptions struct, depending on your current backend.
+// WithCuda enables CUDA for ORT, XLA, or Go. The options map uses the
+// configuration keys of the selected backend.
 func WithCuda(options map[string]string) WithOption {
 	return func(o *Options) error {
 		switch o.Backend {
 		case BackendORT:
 			o.ORTOptions.CudaOptions = options
 			return nil
-		case BackendXLA:
-			o.GoMLXOptions.Cuda = true
+		case BackendXLA, BackendGo:
+			o.GoMLXOptions.CudaOptions = options
 			return nil
 		default:
-			return fmt.Errorf("WithCuda is only supported for ORT or XLA backends")
+			return fmt.Errorf("WithCuda is only supported for ORT, XLA or Go backends")
 		}
 	}
 }

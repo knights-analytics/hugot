@@ -1,3 +1,7 @@
+# docker login ghcr.io
+# docker build -f models.Dockerfile -t ghcr.io/knights-analytics/hugot/models:latest .
+# docker push ghcr.io/knights-analytics/hugot/models:latest
+
 FROM scratch
 
 COPY models/KnightsAnalytics_all-MiniLM-L6-v2 ./models/KnightsAnalytics_all-MiniLM-L6-v2

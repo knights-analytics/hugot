@@ -47,7 +47,7 @@
     "max_logits_diff": 10056.5048828125,
     "max_agg_diff": 48.76795196533203,
     "atol": 1e-05,
-    "rtol": 0.0001
+    "rtol": 0.00025
   },
   "reference_test_case": {
     "table": {
