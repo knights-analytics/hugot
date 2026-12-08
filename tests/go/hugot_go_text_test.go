@@ -3,8 +3,14 @@
 package go_test
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/knights-analytics/hugot"
+	"github.com/knights-analytics/hugot/backends"
+	"github.com/knights-analytics/hugot/pipelines"
 	testutil "github.com/knights-analytics/hugot/tests"
 )
 
@@ -103,6 +109,44 @@ func TestTextGenerationPipelineGo(t *testing.T) {
 
 func TestTextGenerationPipelineValidationGo(t *testing.T) {
 	runGoPipelineValidation(t, testutil.TextGenerationPipelineValidation)
+}
+
+func TestQwen35GGUFTextGenerationGo(t *testing.T) {
+	if os.Getenv("CI") != "" {
+		t.Skip("large Qwen3.5 GGUF integration test is opt-in")
+	}
+	modelPath := filepath.Join(testutil.ModelsFolder, "ggml-org_Qwen3.5-4B-GGUF")
+	if _, err := os.Stat(modelPath); err != nil {
+		t.Skip("run go run ./testcases/downloadModels.go -model ggml-org/Qwen3.5-4B-GGUF to fetch the Q4_K_M model")
+	}
+	session, err := hugot.NewGoSession(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := session.Destroy(); err != nil {
+			t.Errorf("destroy GoMLX session: %v", err)
+		}
+	}()
+	pipeline, err := session.NewPipeline(hugot.TextGenerationConfig{
+		ModelPath: modelPath,
+		Name:      "qwen35-gguf-generation",
+		Options: []hugot.TextGenerationOption{
+			pipelines.WithMaxLength(16),
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := pipeline.RunMessages(t.Context(), [][]backends.Message{{
+		{Role: "user", Content: "What is 6 times 7? Reply with only the number."},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(output.Responses) != 1 || !strings.Contains(output.Responses[0], "42") {
+		t.Fatalf("expected Qwen3.5 to answer 42, got %#v", output.Responses)
+	}
 }
 
 // Decision models (Strands export)

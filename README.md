@@ -190,7 +190,11 @@ See also the [tests](./tests) directory for further examples for all pipelines a
 
 ## Generative models
 
-Hugot uses the [Onnx Runtime Generative AI](https://onnxruntime.ai/generative-ai) backend to run generative models.
+Hugot uses the [Onnx Runtime Generative AI](https://onnxruntime.ai/generative-ai) backend for ONNX generative models. GoMLX also supports text generation from Qwen3.5 GGUF checkpoints on the Go, XLA, and ORT-with-GoMLX runtimes. This initial GoMLX path supports text conversations, streaming, greedy or single-mode temperature/top-p sampling, EOS tokens, and stop strings; unsupported options return errors.
+
+Download the large Q4_K_M test checkpoint explicitly with `go run ./testcases/downloadModels.go -model ggml-org/Qwen3.5-4B-GGUF`, then load it with `NewGoSession` and a `TextGenerationConfig` whose `ModelPath` points to `models/ggml-org_Qwen3.5-4B-GGUF`.
+
+GoMLX's Qwen3 ONNX decoder currently appears in the [GoMLX generation benchmark](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/generate), which is a command-line program. Hugot does not yet expose that decoder as a GoMLX backend; use ORT GenAI for `KnightsAnalytics/qwen3-4B-int4`.
 
 Generative pipelines require ONNX Runtime GenAI v0.20.0 or newer. The matching ONNX Runtime and CUDA versions used by the Docker builds are listed in the [bake file](./docker-bake.hcl) and [CUDA Dockerfile](./cuda.Dockerfile).
 

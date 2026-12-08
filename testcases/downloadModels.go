@@ -22,12 +22,13 @@ import (
 // download the test models.
 
 type downloadModel struct {
-	name             string
-	onnxFilePath     string
-	externalDataPath string
-	additionalFiles  []string
-	preservePaths    bool
-	revision         string
+	name                string
+	onnxFilePath        string
+	transformerFilePath string
+	externalDataPath    string
+	additionalFiles     []string
+	preservePaths       bool
+	revision            string
 }
 
 var models = []downloadModel{
@@ -81,6 +82,7 @@ var models = []downloadModel{
 	{name: "Xenova/dpt-large", onnxFilePath: "onnx/model_q4.onnx"},
 	{name: "KnightsAnalytics/iris-decision-tree", onnxFilePath: "model.onnx"},
 	{name: "KnightsAnalytics/qwen3-4B-int4", onnxFilePath: "model.onnx", externalDataPath: "model.onnx.data"},
+	{name: "ggml-org/Qwen3.5-4B-GGUF", transformerFilePath: "Qwen3.5-4B-Q4_K_M.gguf", revision: "8d43d974efc48399cb58957ad49c8b26bf5a109c"},
 	{
 		name:            "KnightsAnalytics/strands-decider-onnx",
 		onnxFilePath:    "int4/model.onnx",
@@ -194,7 +196,10 @@ func main() {
 		if *selected != "" && model.name != *selected {
 			continue
 		}
-		if os.Getenv("CI") != "" && (model.name == "KnightsAnalytics/qwen3-4B-int4" || model.name == "KnightsAnalytics/strands-decider-onnx") {
+		if model.name == "ggml-org/Qwen3.5-4B-GGUF" && *selected == "" {
+			continue // opt in explicitly; this checkpoint is several gigabytes
+		}
+		if os.Getenv("CI") != "" && (model.name == "KnightsAnalytics/qwen3-4B-int4" || model.name == "KnightsAnalytics/strands-decider-onnx" || model.name == "ggml-org/Qwen3.5-4B-GGUF") {
 			continue // skipping these large models for cicd
 		}
 		exists, err := fileutil.FileExists(ctx, "./models/"+strings.ReplaceAll(model.name, "/", "_"))
@@ -208,6 +213,7 @@ func main() {
 		options.ConcurrentConnections = *connections
 		options.Verbose = *verbose
 		options.OnnxFilePath = model.onnxFilePath
+		options.TransformerFilePath = model.transformerFilePath
 		options.ExternalDataPath = model.externalDataPath
 		options.AdditionalFilePaths = model.additionalFiles
 		options.PreservePaths = model.preservePaths

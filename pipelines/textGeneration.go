@@ -160,7 +160,13 @@ func (p *TextGenerationPipeline) GetModel() *backends.Model {
 
 // GetStatistics returns the runtime statistics for the pipeline.
 func (p *TextGenerationPipeline) GetStatistics() backends.PipelineStatistics {
-	if p.Model.ORTModel.Generative != nil {
+	if p == nil || p.Model == nil {
+		return backends.PipelineStatistics{}
+	}
+	if p.Model.GoMLXGenerative != nil {
+		return p.Model.GoMLXGenerative.Statistics()
+	}
+	if p.Model.ORTModel != nil && p.Model.ORTModel.Generative != nil {
 		return p.Model.ORTModel.Generative.Statistics()
 	}
 	return backends.PipelineStatistics{}

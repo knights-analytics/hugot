@@ -48,7 +48,10 @@ func (b runtimeBackend) RunGenerativeSessionOnBatch(ctx context.Context, batch *
 	if b.runtime == options.BackendORT {
 		return runGenerativeORTSessionOnBatch(ctx, batch, p, maxLength, stopSequences, temperature, topP, seed, tools, guidance)
 	}
-	return nil, nil, &backendUnavailableError{runtime: string(b.runtime), operation: "generative inference"}
+	if p == nil || p.Model == nil || p.Model.GoMLXGenerative == nil {
+		return nil, nil, &backendUnavailableError{runtime: string(b.runtime), operation: "generative inference"}
+	}
+	return p.Model.GoMLXGenerative.generate(ctx, p.SessionContext, batch, maxLength, stopSequences, temperature, topP, seed, tools, guidance, p.EnableThinking)
 }
 
 func (b runtimeBackend) RunGenerativeASR(ctx context.Context, p *BasePipeline, samples [][]float32, sampleRate int, prompt string) ([]ASRResult, error) {
@@ -68,6 +71,9 @@ func (b runtimeBackend) RunStreamingASR(ctx context.Context, p *BasePipeline, ch
 func (b runtimeBackend) CreateMessages(batch *PipelineBatch, inputs any, systemPrompt string) error {
 	if b.runtime == options.BackendORT {
 		return CreateMessagesORT(batch, inputs, systemPrompt)
+	}
+	if batch != nil {
+		return createMessagesGoMLX(batch, inputs, systemPrompt)
 	}
 	return &backendUnavailableError{runtime: string(b.runtime), operation: "messages"}
 }

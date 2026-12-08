@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,6 +25,7 @@ type Model struct {
 	IDLabelMap            map[int]string
 	ORTModel              *ORTModel
 	GoMLXModel            *GoMLXModel
+	GoMLXGenerative       *GoMLXGenerativeModel
 	TransformerModel      bool
 	Tokenizer             *Tokenizer
 	Pipelines             map[string]Pipeline
@@ -104,6 +106,31 @@ func loadModel(ctx context.Context, path string, onnxFilename string, opts *opti
 	model.Backend = backend
 
 	if isGenerative {
+		useGoMLX := opts.Backend != options.BackendORT || opts.UseGoMLX
+		if useGoMLX {
+			if onnxFilename != "" {
+				return nil, errors.New("GoMLX generative models do not accept an ONNX filename")
+			}
+			hasGGUF, err := hasGGUFModel(ctx, path)
+			if err != nil {
+				return nil, err
+			}
+			hasONNX, err := hasONNXModel(ctx, path)
+			if err != nil {
+				return nil, err
+			}
+			forceTransformer := opts.GoMLXOptions != nil && opts.GoMLXOptions.TransformerModel
+			if hasGGUF && hasONNX && !forceTransformer {
+				return nil, errors.New("model directory contains both ONNX and GGUF files; select GoMLX transformer loading with options.WithGoMLXTransformer()")
+			}
+			if hasGGUF && (!hasONNX || forceTransformer) {
+				if err := createGoMLXGenerativeModel(model, opts); err != nil {
+					return nil, errors.Join(err, model.Close())
+				}
+				return model, nil
+			}
+			return nil, errors.New("GoMLX ONNX GenAI decoding is available in the GoMLX generation benchmark but is not exposed as a reusable Hugot backend yet")
+		}
 		if err := loadModelConfig(ctx, model); err != nil {
 			return nil, errors.Join(err, model.Close())
 		}
@@ -183,11 +210,29 @@ func (model *Model) Close() error {
 		closeErr = errors.Join(closeErr, model.ORTModel.Close())
 		model.ORTModel = nil
 	}
+	if model.GoMLXGenerative != nil {
+		closeErr = errors.Join(closeErr, model.GoMLXGenerative.Close())
+		model.GoMLXGenerative = nil
+	}
 	if model.GoMLXModel != nil {
 		model.GoMLXModel.Close()
 		model.GoMLXModel = nil
 	}
 	return closeErr
+}
+
+func hasGGUFModel(ctx context.Context, path string) (bool, error) {
+	found := false
+	err := fileutil.WalkDir(ctx, path, func(ctx context.Context, _ string, _ string, info os.FileInfo, _ io.Reader) (bool, error) {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+		if strings.EqualFold(filepath.Ext(info.Name()), ".gguf") {
+			found = true
+		}
+		return !found, nil
+	})
+	return found, err
 }
 
 func GetOnnxModelPath(ctx context.Context, model *Model) error {
