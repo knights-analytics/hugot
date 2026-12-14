@@ -3,7 +3,6 @@
 ARG GO_VERSION
 ARG ONNXRUNTIME_VERSION
 ARG ONNXRUNTIME_GENAI_VERSION
-ARG ONNXRUNTIME_MIRROR_URL
 ARG GOPJRT_VERSION
 ARG JAX_CUDA_VERSION
 ARG BUILDPLATFORM
@@ -17,7 +16,6 @@ FROM --platform=$BUILDPLATFORM public.ecr.aws/amazonlinux/amazonlinux:2023 AS hu
 ARG GO_VERSION
 ARG ONNXRUNTIME_VERSION
 ARG ONNXRUNTIME_GENAI_VERSION
-ARG ONNXRUNTIME_MIRROR_URL
 ARG GOPJRT_VERSION
 ARG JAX_CUDA_VERSION
 
@@ -27,7 +25,6 @@ ENV PATH="$PATH:/usr/local/go/bin" \
 
 COPY ./scripts/download-onnxruntime.sh /download-onnxruntime.sh
 COPY ./scripts/download-onnxruntime-genai.sh /download-onnxruntime-genai.sh
-COPY ./scripts/install-onnxruntime-mirror.sh /install-onnxruntime-mirror.sh
 COPY ./scripts/pjrt-cuda-installer /pjrt-cuda-installer
 RUN --mount=src=./go.mod,dst=/go.mod \
     --mount=src=./go.sum,dst=/go.sum \
@@ -60,15 +57,10 @@ RUN --mount=src=./go.mod,dst=/go.mod \
     tar -C /usr/local -xzf go${GO_VERSION}.linux-amd64.tar.gz && \
     rm go${GO_VERSION}.linux-amd64.tar.gz && \
     # onnxruntime cpu and gpu \
-    if [ -n "$ONNXRUNTIME_MIRROR_URL" ]; then \
-      sed -i 's/\r//g' /install-onnxruntime-mirror.sh && chmod +x /install-onnxruntime-mirror.sh && \
-      /install-onnxruntime-mirror.sh "$ONNXRUNTIME_MIRROR_URL" "$ONNXRUNTIME_VERSION" "$ONNXRUNTIME_GENAI_VERSION" --cuda; \
-    else \
-      sed -i 's/\r//g' /download-onnxruntime.sh && chmod +x /download-onnxruntime.sh && \
-      /download-onnxruntime.sh --onnxruntime-version=${ONNXRUNTIME_VERSION} --cuda && \
-      sed -i 's/\r//g' /download-onnxruntime-genai.sh && chmod +x /download-onnxruntime-genai.sh && \
-      /download-onnxruntime-genai.sh --onnxruntime-genai-version=${ONNXRUNTIME_GENAI_VERSION} --cuda; \
-    fi && \
+    sed -i 's/\r//g' /download-onnxruntime.sh && chmod +x /download-onnxruntime.sh && \
+    /download-onnxruntime.sh --onnxruntime-version=${ONNXRUNTIME_VERSION} --cuda && \
+    sed -i 's/\r//g' /download-onnxruntime-genai.sh && chmod +x /download-onnxruntime-genai.sh && \
+    /download-onnxruntime-genai.sh --onnxruntime-genai-version=${ONNXRUNTIME_GENAI_VERSION} --cuda && \
     # XLA/goMLX \
     GOPROXY=direct go run github.com/gomlx/go-xla/cmd/pjrt_installer@latest -plugin=linux -version=v${GOPJRT_VERSION} -path=/usr/local/lib/go-xla && \
     GOPROXY=direct go run /pjrt-cuda-installer/main.go -version=${JAX_CUDA_VERSION} -path=/usr/local/lib/go-xla/nvidia && \
