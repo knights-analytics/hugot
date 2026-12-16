@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/knights-analytics/hugot/backends"
 	"github.com/knights-analytics/hugot/util/safeconv"
@@ -337,7 +338,10 @@ func (p *TokenClassificationPipeline) postprocess(batch *backends.PipelineBatch)
 		Entities: make([][]Entity, batch.Size),
 	}
 	for i, input := range batch.Input {
-		preEntities := p.gatherPreEntities(input, outputCast[i])
+		preEntities, errGather := p.gatherPreEntities(input, outputCast[i])
+		if errGather != nil {
+			return nil, fmt.Errorf("gather token classification entities for input %d: %w", i, errGather)
+		}
 		entities, errAggregate := p.aggregate(input, preEntities)
 		if errAggregate != nil {
 			return nil, errAggregate
@@ -355,18 +359,25 @@ func (p *TokenClassificationPipeline) postprocess(batch *backends.PipelineBatch)
 }
 
 // gatherPreEntities from batch of logits to list of pre-aggregated outputs.
-func (p *TokenClassificationPipeline) gatherPreEntities(input backends.TokenizedInput, output [][]float32) []Entity {
+func (p *TokenClassificationPipeline) gatherPreEntities(input backends.TokenizedInput, output [][]float32) ([]Entity, error) {
 	sentence := input.Raw
 	var preEntities []Entity
 	for j, tokenScores := range output {
+		if j >= len(input.SpecialTokensMask) || j >= len(input.Tokens) || j >= len(input.TokenIDs) || j >= len(input.Offsets) {
+			return nil, fmt.Errorf("token %d has no matching special-token mask, token text, ID, or source offset", j)
+		}
 		// filter out special tokens (skip them)
 		if input.SpecialTokensMask[j] > 0.0 {
 			continue
 		}
 		word := input.Tokens[j]
 		tokenID := input.TokenIDs[j]
-		startInd := input.Offsets[j][0]
-		endInd := input.Offsets[j][1]
+		startOffset := input.Offsets[j][0]
+		endOffset := input.Offsets[j][1]
+		startInd, endInd, err := utf8SafeByteSpan(sentence, startOffset, endOffset)
+		if err != nil {
+			return nil, fmt.Errorf("token %d (%q) has invalid source offset [%d,%d): %w", j, word, startOffset, endOffset, err)
+		}
 		wordRef := sentence[startInd:endInd]
 		isSubword := len(word) != len(wordRef) || word == p.UnknownToken
 		// In split-words mode, grouping will use offsets between tokens rather than IsSubword.
@@ -374,13 +385,32 @@ func (p *TokenClassificationPipeline) gatherPreEntities(input backends.Tokenized
 			Word:      word,
 			TokenIDs:  []uint32{tokenID},
 			Scores:    tokenScores,
-			Start:     startInd,
-			End:       endInd,
+			Start:     uint(startInd),
+			End:       uint(endInd),
 			Index:     j,
 			IsSubword: isSubword,
 		})
 	}
-	return preEntities
+	return preEntities, nil
+}
+
+// utf8SafeByteSpan validates a tokenizer's byte offsets and expands offsets
+// that land inside a UTF-8 encoded rune to cover the complete rune. Some
+// tokenizers emit byte-fallback pieces for one character; those pieces must
+// never expose partial UTF-8 fragments to downstream token classification.
+func utf8SafeByteSpan(text string, start, end uint) (int, int, error) {
+	textLen := uint(len(text))
+	if start > end || end > textLen {
+		return 0, 0, fmt.Errorf("offsets are outside the %d-byte source", len(text))
+	}
+	startByte, endByte := int(start), int(end)
+	for startByte > 0 && startByte < len(text) && !utf8.RuneStart(text[startByte]) {
+		startByte--
+	}
+	for endByte > 0 && endByte < len(text) && !utf8.RuneStart(text[endByte]) {
+		endByte++
+	}
+	return startByte, endByte, nil
 }
 
 func (p *TokenClassificationPipeline) aggregateWord(entities []Entity) (Entity, error) {
